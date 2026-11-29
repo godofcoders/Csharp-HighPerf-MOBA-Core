@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using MOBA.Core.Simulation.AI;
 using NUnit.Framework;
 using UnityEngine;
@@ -110,6 +111,24 @@ namespace MOBA.Tests.EditMode
 
             Assert.That(path.Count, Is.EqualTo(2));
             Assert.That(new Vector2Int(path[0].X, path[0].Y), Is.EqualTo(new Vector2Int(1, 0)));
+        }
+
+        [Test]
+        public void AStarSolver_RepeatedQueriesPreserveEqualCostRoute()
+        {
+            var solver = new AStarSolver(MakeMap(3, 2, true));
+            var first = solver.FindPath(0, 0, 2, 1);
+            var expected = new List<Vector2Int>();
+            foreach (var node in first)
+                expected.Add(new Vector2Int(node.X, node.Y));
+
+            solver.FindPath(2, 1, 0, 0);
+            var repeated = solver.FindPath(0, 0, 2, 1);
+            var actual = new List<Vector2Int>();
+            foreach (var node in repeated)
+                actual.Add(new Vector2Int(node.X, node.Y));
+
+            CollectionAssert.AreEqual(expected, actual);
         }
 
         [Test]
