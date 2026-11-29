@@ -604,7 +604,7 @@ namespace MOBA.Core.Simulation.AI
                         if (!alreadyOpen)
                             _openHeap.Push(neighborIndex);
                         else
-                            _openHeap.DecreaseKey(neighbor.OpenHeapIndex);
+                            _openHeap.DecreaseKey(neighborIndex);
                     }
                 }
             }
@@ -766,6 +766,8 @@ namespace MOBA.Core.Simulation.AI
         {
             private readonly PathNode[] _grid;
             private readonly List<int> _cells;
+            private readonly int[] _positions;
+            private readonly int[] _orders;
             private int _nextOrder;
 
             public int Count => _cells.Count;
@@ -773,6 +775,8 @@ namespace MOBA.Core.Simulation.AI
             public PathNodeMinHeap(PathNode[] grid, int capacity)
             {
                 _grid = grid;
+                _positions = new int[grid.Length];
+                _orders = new int[grid.Length];
                 _cells = new List<int>(capacity);
             }
 
@@ -786,10 +790,12 @@ namespace MOBA.Core.Simulation.AI
             {
                 PathNode node = _grid[cellIndex];
                 node.IsOpen = true;
+                _positions[cellIndex] = _cells.Count;
                 node.OpenHeapIndex = _cells.Count;
-                node.OpenOrder = _nextOrder++;
+                _orders[cellIndex] = _nextOrder++;
+                node.OpenOrder = _orders[cellIndex];
                 _cells.Add(cellIndex);
-                SiftUp(node.OpenHeapIndex);
+                SiftUp(_positions[cellIndex]);
             }
 
             public int Pop()
@@ -798,6 +804,7 @@ namespace MOBA.Core.Simulation.AI
                 PathNode result = _grid[cellIndex];
                 int lastIndex = _cells.Count - 1;
                 result.IsOpen = false;
+                _positions[cellIndex] = -1;
                 result.OpenHeapIndex = -1;
 
                 if (lastIndex == 0)
@@ -808,13 +815,13 @@ namespace MOBA.Core.Simulation.AI
 
                 int last = _cells[lastIndex];
                 _cells[0] = last;
-                _grid[last].OpenHeapIndex = 0;
+                _positions[last] = _grid[last].OpenHeapIndex = 0;
                 _cells.RemoveAt(lastIndex);
                 SiftDown(0);
                 return cellIndex;
             }
 
-            public void DecreaseKey(int heapIndex) => SiftUp(heapIndex);
+            public void DecreaseKey(int cellIndex) => SiftUp(_positions[cellIndex]);
 
             private void SiftUp(int index)
             {
@@ -828,14 +835,14 @@ namespace MOBA.Core.Simulation.AI
                         break;
 
                     _cells[index] = parentCell;
-                    _grid[parentCell].OpenHeapIndex = index;
+                    _positions[parentCell] = _grid[parentCell].OpenHeapIndex = index;
                     index = parent;
                 }
 
                 if (index != start)
                 {
                     _cells[index] = cell;
-                    _grid[cell].OpenHeapIndex = index;
+                    _positions[cell] = _grid[cell].OpenHeapIndex = index;
                 }
             }
 
@@ -859,14 +866,14 @@ namespace MOBA.Core.Simulation.AI
                         break;
 
                     _cells[index] = child;
-                    _grid[child].OpenHeapIndex = index;
+                    _positions[child] = _grid[child].OpenHeapIndex = index;
                     index = best;
                 }
 
                 if (index != start)
                 {
                     _cells[index] = cell;
-                    _grid[cell].OpenHeapIndex = index;
+                    _positions[cell] = _grid[cell].OpenHeapIndex = index;
                 }
             }
 
@@ -881,7 +888,7 @@ namespace MOBA.Core.Simulation.AI
 
                 // The old list scan retained insertion order for equal FCost
                 // nodes. Preserve that tie-breaker for deterministic paths.
-                return left.OpenOrder < right.OpenOrder;
+                return _orders[leftIndex] < _orders[rightIndex];
             }
         }
     }
