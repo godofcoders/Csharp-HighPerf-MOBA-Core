@@ -768,6 +768,7 @@ namespace MOBA.Core.Simulation.AI
             private readonly List<int> _cells;
             private readonly int[] _positions;
             private readonly int[] _orders;
+            private readonly int[] _scores;
             private int _nextOrder;
 
             public int Count => _cells.Count;
@@ -777,6 +778,7 @@ namespace MOBA.Core.Simulation.AI
                 _grid = grid;
                 _positions = new int[grid.Length];
                 _orders = new int[grid.Length];
+                _scores = new int[grid.Length];
                 _cells = new List<int>(Math.Min(capacity, grid.Length));
             }
 
@@ -790,6 +792,7 @@ namespace MOBA.Core.Simulation.AI
             {
                 PathNode node = _grid[cellIndex];
                 node.IsOpen = true;
+                _scores[cellIndex] = node.FCost;
                 _positions[cellIndex] = _cells.Count;
                 node.OpenHeapIndex = _cells.Count;
                 _orders[cellIndex] = _nextOrder++;
@@ -821,7 +824,11 @@ namespace MOBA.Core.Simulation.AI
                 return cellIndex;
             }
 
-            public void DecreaseKey(int cellIndex) => SiftUp(_positions[cellIndex]);
+            public void DecreaseKey(int cellIndex)
+            {
+                _scores[cellIndex] = _grid[cellIndex].FCost;
+                SiftUp(_positions[cellIndex]);
+            }
 
             private void SiftUp(int index)
             {
@@ -879,10 +886,8 @@ namespace MOBA.Core.Simulation.AI
 
             private bool ComesBefore(int leftIndex, int rightIndex)
             {
-                PathNode left = _grid[leftIndex];
-                PathNode right = _grid[rightIndex];
-                int leftCost = left.FCost;
-                int rightCost = right.FCost;
+                int leftCost = _scores[leftIndex];
+                int rightCost = _scores[rightIndex];
                 if (leftCost != rightCost)
                     return leftCost < rightCost;
 
