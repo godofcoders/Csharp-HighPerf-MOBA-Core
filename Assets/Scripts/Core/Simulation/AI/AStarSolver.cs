@@ -777,7 +777,7 @@ namespace MOBA.Core.Simulation.AI
                 _grid = grid;
                 _positions = new int[grid.Length];
                 _orders = new int[grid.Length];
-                _cells = new List<int>(capacity);
+                _cells = new List<int>(Math.Min(capacity, grid.Length));
             }
 
             public void Clear()
