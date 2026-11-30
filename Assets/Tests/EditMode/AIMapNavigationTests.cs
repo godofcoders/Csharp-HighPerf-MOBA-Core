@@ -281,6 +281,21 @@ namespace MOBA.Tests.EditMode
             Assert.That(path[path.Count - 1].Y, Is.EqualTo(2));
         }
 
+        [Test]
+        public void AStarSolver_OpeningAndClosingBridgeUpdatesRoute()
+        {
+            var map = MakeMap(3, 1, true);
+            var solver = new AStarSolver(map);
+            var bridge = new Vector2Int(1, 0);
+
+            Assert.IsNotNull(solver.FindPath(0, 0, 2, 0));
+            Assert.IsTrue(solver.TrySetWalkable(bridge, false));
+            Assert.IsNull(solver.FindPath(0, 0, 2, 0));
+            Assert.IsFalse(map.WalkabilityGrid[1, 0]);
+            Assert.IsTrue(solver.TrySetWalkable(bridge, true));
+            Assert.That(solver.FindPath(0, 0, 2, 0).Count, Is.EqualTo(2));
+        }
+
         private static MapData MakeMap(int width, int height, bool walkable)
         {
             MapData map = new MapData(width, height, 1f, Vector3.zero);
