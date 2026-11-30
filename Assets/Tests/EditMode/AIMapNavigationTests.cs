@@ -296,6 +296,15 @@ namespace MOBA.Tests.EditMode
             Assert.That(solver.FindPath(0, 0, 2, 0).Count, Is.EqualTo(2));
         }
 
+        [Test]
+        public void AStarSolver_IdenticalEndpointsReturnEmptyPathAcrossQueries()
+        {
+            var solver = new AStarSolver(MakeMap(3, 2, true));
+            Assert.IsEmpty(solver.FindPath(1, 1, 1, 1));
+            Assert.IsNotNull(solver.FindPath(0, 0, 2, 1));
+            Assert.IsEmpty(solver.FindPath(1, 1, 1, 1));
+        }
+
         private static MapData MakeMap(int width, int height, bool walkable)
         {
             MapData map = new MapData(width, height, 1f, Vector3.zero);
