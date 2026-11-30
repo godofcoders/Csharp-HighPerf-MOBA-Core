@@ -266,6 +266,21 @@ namespace MOBA.Tests.EditMode
             Assert.IsTrue(solver.HasObstacleClearance(solver.GetGridCoords(resolved)));
         }
 
+        [Test]
+        public void AStarSolver_SearchRecoversAfterDisconnectedRoute()
+        {
+            var map = MakeMap(5, 3, true);
+            for (int y = 0; y < 3; y++)
+                map.WalkabilityGrid[2, y] = false;
+            var solver = new AStarSolver(map);
+
+            Assert.IsNull(solver.FindPath(0, 1, 4, 1));
+            var path = solver.FindPath(0, 0, 1, 2);
+            Assert.IsNotNull(path);
+            Assert.That(path[path.Count - 1].X, Is.EqualTo(1));
+            Assert.That(path[path.Count - 1].Y, Is.EqualTo(2));
+        }
+
         private static MapData MakeMap(int width, int height, bool walkable)
         {
             MapData map = new MapData(width, height, 1f, Vector3.zero);
