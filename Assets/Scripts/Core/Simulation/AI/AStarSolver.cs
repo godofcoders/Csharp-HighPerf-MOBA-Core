@@ -767,8 +767,13 @@ namespace MOBA.Core.Simulation.AI
             private readonly PathNode[] _grid;
             private readonly List<int> _cells;
             private readonly int[] _positions;
-            private readonly int[] _orders;
-            private readonly int[] _scores;
+            private struct HeapCell
+            {
+                public int Score;
+                public int Order;
+            }
+
+            private readonly HeapCell[] _metadata;
             private int _nextOrder;
 
             public int Count => _cells.Count;
@@ -777,8 +782,7 @@ namespace MOBA.Core.Simulation.AI
             {
                 _grid = grid;
                 _positions = new int[grid.Length];
-                _orders = new int[grid.Length];
-                _scores = new int[grid.Length];
+                _metadata = new HeapCell[grid.Length];
                 _cells = new List<int>(Math.Min(capacity, grid.Length));
             }
 
@@ -792,11 +796,11 @@ namespace MOBA.Core.Simulation.AI
             {
                 PathNode node = _grid[cellIndex];
                 node.IsOpen = true;
-                _scores[cellIndex] = node.FCost;
+                _metadata[cellIndex].Score = node.FCost;
                 _positions[cellIndex] = _cells.Count;
                 node.OpenHeapIndex = _cells.Count;
-                _orders[cellIndex] = _nextOrder++;
-                node.OpenOrder = _orders[cellIndex];
+                _metadata[cellIndex].Order = _nextOrder++;
+                node.OpenOrder = _metadata[cellIndex].Order;
                 _cells.Add(cellIndex);
                 SiftUp(_positions[cellIndex]);
             }
@@ -826,7 +830,7 @@ namespace MOBA.Core.Simulation.AI
 
             public void DecreaseKey(int cellIndex)
             {
-                _scores[cellIndex] = _grid[cellIndex].FCost;
+                _metadata[cellIndex].Score = _grid[cellIndex].FCost;
                 SiftUp(_positions[cellIndex]);
             }
 
@@ -886,14 +890,14 @@ namespace MOBA.Core.Simulation.AI
 
             private bool ComesBefore(int leftIndex, int rightIndex)
             {
-                int leftCost = _scores[leftIndex];
-                int rightCost = _scores[rightIndex];
+                int leftCost = _metadata[leftIndex].Score;
+                int rightCost = _metadata[rightIndex].Score;
                 if (leftCost != rightCost)
                     return leftCost < rightCost;
 
                 // The old list scan retained insertion order for equal FCost
                 // nodes. Preserve that tie-breaker for deterministic paths.
-                return _orders[leftIndex] < _orders[rightIndex];
+                return _metadata[leftIndex].Order < _metadata[rightIndex].Order;
             }
         }
     }
