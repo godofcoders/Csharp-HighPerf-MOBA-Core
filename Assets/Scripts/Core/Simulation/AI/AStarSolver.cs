@@ -766,9 +766,9 @@ namespace MOBA.Core.Simulation.AI
         {
             private readonly PathNode[] _grid;
             private readonly List<int> _cells;
-            private readonly int[] _positions;
             private struct HeapCell
             {
+                public int Position;
                 public int Score;
                 public int Order;
             }
@@ -781,7 +781,6 @@ namespace MOBA.Core.Simulation.AI
             public PathNodeMinHeap(PathNode[] grid, int capacity)
             {
                 _grid = grid;
-                _positions = new int[grid.Length];
                 _metadata = new HeapCell[grid.Length];
                 _cells = new List<int>(Math.Min(capacity, grid.Length));
             }
@@ -797,12 +796,12 @@ namespace MOBA.Core.Simulation.AI
                 PathNode node = _grid[cellIndex];
                 node.IsOpen = true;
                 _metadata[cellIndex].Score = node.FCost;
-                _positions[cellIndex] = _cells.Count;
+                _metadata[cellIndex].Position = _cells.Count;
                 node.OpenHeapIndex = _cells.Count;
                 _metadata[cellIndex].Order = _nextOrder++;
                 node.OpenOrder = _metadata[cellIndex].Order;
                 _cells.Add(cellIndex);
-                SiftUp(_positions[cellIndex]);
+                SiftUp(_metadata[cellIndex].Position);
             }
 
             public int Pop()
@@ -811,7 +810,7 @@ namespace MOBA.Core.Simulation.AI
                 PathNode result = _grid[cellIndex];
                 int lastIndex = _cells.Count - 1;
                 result.IsOpen = false;
-                _positions[cellIndex] = -1;
+                _metadata[cellIndex].Position = -1;
                 result.OpenHeapIndex = -1;
 
                 if (lastIndex == 0)
@@ -822,7 +821,7 @@ namespace MOBA.Core.Simulation.AI
 
                 int last = _cells[lastIndex];
                 _cells[0] = last;
-                _positions[last] = _grid[last].OpenHeapIndex = 0;
+                _metadata[last].Position = _grid[last].OpenHeapIndex = 0;
                 _cells.RemoveAt(lastIndex);
                 SiftDown(0);
                 return cellIndex;
@@ -831,7 +830,7 @@ namespace MOBA.Core.Simulation.AI
             public void DecreaseKey(int cellIndex)
             {
                 _metadata[cellIndex].Score = _grid[cellIndex].FCost;
-                SiftUp(_positions[cellIndex]);
+                SiftUp(_metadata[cellIndex].Position);
             }
 
             private void SiftUp(int index)
@@ -846,14 +845,14 @@ namespace MOBA.Core.Simulation.AI
                         break;
 
                     _cells[index] = parentCell;
-                    _positions[parentCell] = _grid[parentCell].OpenHeapIndex = index;
+                    _metadata[parentCell].Position = _grid[parentCell].OpenHeapIndex = index;
                     index = parent;
                 }
 
                 if (index != start)
                 {
                     _cells[index] = cell;
-                    _positions[cell] = _grid[cell].OpenHeapIndex = index;
+                    _metadata[cell].Position = _grid[cell].OpenHeapIndex = index;
                 }
             }
 
@@ -877,14 +876,14 @@ namespace MOBA.Core.Simulation.AI
                         break;
 
                     _cells[index] = child;
-                    _positions[child] = _grid[child].OpenHeapIndex = index;
+                    _metadata[child].Position = _grid[child].OpenHeapIndex = index;
                     index = best;
                 }
 
                 if (index != start)
                 {
                     _cells[index] = cell;
-                    _positions[cell] = _grid[cell].OpenHeapIndex = index;
+                    _metadata[cell].Position = _grid[cell].OpenHeapIndex = index;
                 }
             }
 
