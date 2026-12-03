@@ -305,6 +305,39 @@ namespace MOBA.Tests.EditMode
             Assert.IsEmpty(solver.FindPath(1, 1, 1, 1));
         }
 
+        [Test]
+        public void AStarSolver_ObstacleDetourKeepsShortestCostInBothDirections()
+        {
+            var map = MakeMap(5, 3, true);
+            map.WalkabilityGrid[2, 1] = false;
+            var solver = new AStarSolver(map);
+
+            for (int query = 0; query < 4; query++)
+            {
+                int startX = query % 2 == 0 ? 0 : 4;
+                int endX = 4 - startX;
+                var path = solver.FindPath(startX, 1, endX, 1);
+                Assert.IsNotNull(path);
+                int cost = 0;
+                var previous = new Vector2Int(startX, 1);
+                foreach (var node in path)
+                {
+                    var current = new Vector2Int(node.X, node.Y);
+                    Assert.IsTrue(solver.IsWalkable(current));
+                    int dx = Mathf.Abs(current.x - previous.x);
+                    int dy = Mathf.Abs(current.y - previous.y);
+                    Assert.That(dx, Is.LessThanOrEqualTo(1));
+                    Assert.That(dy, Is.LessThanOrEqualTo(1));
+                    Assert.That(dx + dy, Is.GreaterThan(0));
+                    cost += dx == 1 && dy == 1 ? 14 : 10;
+                    previous = current;
+                }
+
+                Assert.That(previous, Is.EqualTo(new Vector2Int(endX, 1)));
+                Assert.That(cost, Is.EqualTo(48));
+            }
+        }
+
         private static MapData MakeMap(int width, int height, bool walkable)
         {
             MapData map = new MapData(width, height, 1f, Vector3.zero);
