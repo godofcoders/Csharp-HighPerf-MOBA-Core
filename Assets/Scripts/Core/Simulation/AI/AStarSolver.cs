@@ -558,7 +558,7 @@ namespace MOBA.Core.Simulation.AI
             startNode.GCost = 0;
             startNode.HCost = GetDistance(startNode, endNode);
 
-            _openHeap.Push(startIndex);
+            _openHeap.Push(startIndex, startNode.FCost);
 
             Span<int> neighbors = stackalloc int[8];
             while (_openHeap.Count > 0)
@@ -602,9 +602,9 @@ namespace MOBA.Core.Simulation.AI
                         neighbor.HCost = GetDistance(neighbor, endNode);
                         neighbor.Parent = current;
                         if (!alreadyOpen)
-                            _openHeap.Push(neighborIndex);
+                            _openHeap.Push(neighborIndex, neighbor.FCost);
                         else
-                            _openHeap.DecreaseKey(neighborIndex);
+                            _openHeap.DecreaseKey(neighborIndex, neighbor.FCost);
                     }
                 }
             }
@@ -791,11 +791,11 @@ namespace MOBA.Core.Simulation.AI
                 _nextOrder = 0;
             }
 
-            public void Push(int cellIndex)
+            public void Push(int cellIndex, int score)
             {
                 PathNode node = _grid[cellIndex];
                 node.IsOpen = true;
-                _metadata[cellIndex].Score = node.FCost;
+                _metadata[cellIndex].Score = score;
                 _metadata[cellIndex].Position = _cells.Count;
                 node.OpenHeapIndex = _cells.Count;
                 _metadata[cellIndex].Order = _nextOrder++;
@@ -827,9 +827,9 @@ namespace MOBA.Core.Simulation.AI
                 return cellIndex;
             }
 
-            public void DecreaseKey(int cellIndex)
+            public void DecreaseKey(int cellIndex, int score)
             {
-                _metadata[cellIndex].Score = _grid[cellIndex].FCost;
+                _metadata[cellIndex].Score = score;
                 SiftUp(_metadata[cellIndex].Position);
             }
 
