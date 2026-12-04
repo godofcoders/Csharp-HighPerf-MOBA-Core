@@ -599,12 +599,16 @@ namespace MOBA.Core.Simulation.AI
                     {
                         TouchNode(neighborIndex);
                         neighbor.GCost = newCostToNeighbor;
-                        neighbor.HCost = GetDistance(neighbor, endNode);
                         neighbor.Parent = current;
                         if (!alreadyOpen)
+                        {
+                            neighbor.HCost = GetDistance(neighbor, endNode);
                             _openHeap.Push(neighborIndex, neighbor.FCost);
+                        }
                         else
+                        {
                             _openHeap.DecreaseKey(neighborIndex, neighbor.FCost);
+                        }
                     }
                 }
             }
