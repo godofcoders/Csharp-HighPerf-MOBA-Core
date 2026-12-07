@@ -597,11 +597,11 @@ namespace MOBA.Core.Simulation.AI
                     bool alreadyOpen = neighbor.IsOpen;
                     if (newCostToNeighbor < neighbor.GCost || !alreadyOpen)
                     {
-                        TouchNode(neighborIndex);
                         neighbor.GCost = newCostToNeighbor;
                         neighbor.Parent = current;
                         if (!alreadyOpen)
                         {
+                            TouchNode(neighborIndex);
                             neighbor.HCost = GetDistance(neighbor, endNode);
                             _openHeap.Push(neighborIndex, neighbor.FCost);
                         }
