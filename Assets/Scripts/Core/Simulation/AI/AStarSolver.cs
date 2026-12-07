@@ -583,12 +583,12 @@ namespace MOBA.Core.Simulation.AI
                 {
                     int neighborIndex = neighbors[i];
                     PathNode neighbor = _grid[neighborIndex];
-                    if (!IsTraversalNodeValid(
+                    if (neighbor.IsClosed ||
+                        !IsTraversalNodeValid(
                             neighbor,
                             requireNavigationClearance,
                             boundaryClearanceCells,
-                            obstacleClearanceCells) ||
-                        neighbor.IsClosed)
+                            obstacleClearanceCells))
                     {
                         continue;
                     }
