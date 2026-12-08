@@ -338,6 +338,25 @@ namespace MOBA.Tests.EditMode
             }
         }
 
+        [Test]
+        public void AStarSolver_LengthQueriesMatchPathsAcrossSearches()
+        {
+            var map = MakeMap(5, 3, true);
+            map.WalkabilityGrid[2, 1] = false;
+            var solver = new AStarSolver(map);
+            var path = solver.FindPath(0, 1, 4, 1);
+
+            Assert.IsTrue(solver.TryGetPathLength(0, 1, 4, 1, out int length));
+            Assert.That(length, Is.EqualTo(path.Count));
+            Assert.IsTrue(solver.TryGetPathLength(1, 0, 1, 0, out int emptyLength));
+            Assert.That(emptyLength, Is.Zero);
+
+            solver.TrySetWalkable(new Vector2Int(4, 1), false);
+            Assert.IsFalse(solver.TryGetPathLength(0, 1, 4, 1, out int failedLength));
+            Assert.That(failedLength, Is.Zero);
+            Assert.IsNotNull(solver.FindPath(0, 0, 1, 2));
+        }
+
         private static MapData MakeMap(int width, int height, bool walkable)
         {
             MapData map = new MapData(width, height, 1f, Vector3.zero);
