@@ -572,6 +572,7 @@ namespace MOBA.Core.Simulation.AI
                 }
 
                 current.IsClosed = true;
+                int currentCost = current.GCost;
 
                 int neighborCount = CollectNeighborIndices(
                     current,
@@ -593,7 +594,7 @@ namespace MOBA.Core.Simulation.AI
                         continue;
                     }
 
-                    int newCostToNeighbor = current.GCost + GetDistance(current, neighbor);
+                    int newCostToNeighbor = currentCost + GetDistance(current, neighbor);
                     bool alreadyOpen = neighbor.IsOpen;
                     if (newCostToNeighbor < neighbor.GCost || !alreadyOpen)
                     {
