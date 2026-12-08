@@ -741,9 +741,7 @@ namespace MOBA.Core.Simulation.AI
         private void TouchNode(int cellIndex)
         {
             PathNode node = _grid[cellIndex];
-            if (node.IsPathTouched)
-                return;
-
+            // Called only for the start cell and first insertion of each neighbor.
             node.IsPathTouched = true;
             _touchedNodes.Add(cellIndex);
         }
