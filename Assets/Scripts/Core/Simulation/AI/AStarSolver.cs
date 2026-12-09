@@ -594,7 +594,8 @@ namespace MOBA.Core.Simulation.AI
                         continue;
                     }
 
-                    int newCostToNeighbor = currentCost + GetDistance(current, neighbor);
+                    int stepCost = current.X != neighbor.X && current.Y != neighbor.Y ? 14 : 10;
+                    int newCostToNeighbor = currentCost + stepCost;
                     bool alreadyOpen = neighbor.IsOpen;
                     if (newCostToNeighbor < neighbor.GCost || !alreadyOpen)
                     {
