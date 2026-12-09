@@ -13,7 +13,7 @@ namespace MOBA.Core.Simulation.AI
         private readonly int _width, _height;
         private readonly UnityEngine.Vector3 _origin;
         private readonly float _cellSize;
-        private readonly List<int> _touchedNodes = new List<int>(256);
+        private readonly List<int> _touchedNodes;
         private readonly PathNodeMinHeap _openHeap;
 
         public int Width => _width;
@@ -35,6 +35,7 @@ namespace MOBA.Core.Simulation.AI
             _origin = origin;
 
             _grid = new PathNode[walkableMap.Length];
+            _touchedNodes = new List<int>(Math.Min(256, _grid.Length));
             _openHeap = new PathNodeMinHeap(_grid, 256);
 
             for (int x = 0; x < _width; x++)
