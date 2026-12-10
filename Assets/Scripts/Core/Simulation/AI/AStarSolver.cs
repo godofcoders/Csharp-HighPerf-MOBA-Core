@@ -641,6 +641,11 @@ namespace MOBA.Core.Simulation.AI
                 for (int y = -1; y <= 1; y++)
                 {
                     if (x == 0 && y == 0) continue;
+                    int neighborX = node.X + x;
+                    int neighborY = node.Y + y;
+                    if (neighborX < 0 || neighborX >= _width || neighborY < 0 || neighborY >= _height)
+                        continue;
+
                     if (x != 0 && y != 0)
                     {
                         PathNode horizontal = GetNode(node.X + x, node.Y);
@@ -661,10 +666,7 @@ namespace MOBA.Core.Simulation.AI
                         }
                     }
 
-                    int neighborX = node.X + x;
-                    int neighborY = node.Y + y;
-                    if (neighborX >= 0 && neighborX < _width && neighborY >= 0 && neighborY < _height)
-                        results[count++] = GetCellIndex(neighborX, neighborY);
+                    results[count++] = GetCellIndex(neighborX, neighborY);
                 }
             }
             return count;
