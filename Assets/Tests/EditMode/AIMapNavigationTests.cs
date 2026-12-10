@@ -357,6 +357,24 @@ namespace MOBA.Tests.EditMode
             Assert.IsNotNull(solver.FindPath(0, 0, 1, 2));
         }
 
+        [Test]
+        public void AStarSolver_SingleColumnTraversesAndHonorsBlockedCell()
+        {
+            var solver = new AStarSolver(MakeMap(1, 5, true));
+            var path = solver.FindPath(0, 0, 0, 4);
+            Assert.That(path.Count, Is.EqualTo(4));
+            for (int i = 0; i < path.Count; i++)
+            {
+                Assert.That(path[i].X, Is.Zero);
+                Assert.That(path[i].Y, Is.EqualTo(i + 1));
+            }
+
+            solver.TrySetWalkable(new Vector2Int(0, 2), false);
+            Assert.IsNull(solver.FindPath(0, 0, 0, 4));
+            solver.TrySetWalkable(new Vector2Int(0, 2), true);
+            Assert.That(solver.FindPath(0, 4, 0, 0).Count, Is.EqualTo(4));
+        }
+
         private static MapData MakeMap(int width, int height, bool walkable)
         {
             MapData map = new MapData(width, height, 1f, Vector3.zero);
