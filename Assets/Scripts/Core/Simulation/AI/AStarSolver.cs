@@ -897,14 +897,16 @@ namespace MOBA.Core.Simulation.AI
 
             private bool ComesBefore(int leftIndex, int rightIndex)
             {
-                int leftCost = _metadata[leftIndex].Score;
-                int rightCost = _metadata[rightIndex].Score;
+                ref readonly HeapCell left = ref _metadata[leftIndex];
+                ref readonly HeapCell right = ref _metadata[rightIndex];
+                int leftCost = left.Score;
+                int rightCost = right.Score;
                 if (leftCost != rightCost)
                     return leftCost < rightCost;
 
                 // The old list scan retained insertion order for equal FCost
                 // nodes. Preserve that tie-breaker for deterministic paths.
-                return _metadata[leftIndex].Order < _metadata[rightIndex].Order;
+                return left.Order < right.Order;
             }
         }
     }
