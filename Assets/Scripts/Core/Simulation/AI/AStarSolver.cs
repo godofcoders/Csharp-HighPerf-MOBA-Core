@@ -802,13 +802,14 @@ namespace MOBA.Core.Simulation.AI
             {
                 PathNode node = _grid[cellIndex];
                 node.IsOpen = true;
-                _metadata[cellIndex].Score = score;
-                _metadata[cellIndex].Position = _cells.Count;
+                ref HeapCell metadata = ref _metadata[cellIndex];
+                metadata.Score = score;
+                metadata.Position = _cells.Count;
                 node.OpenHeapIndex = _cells.Count;
-                _metadata[cellIndex].Order = _nextOrder++;
-                node.OpenOrder = _metadata[cellIndex].Order;
+                metadata.Order = _nextOrder++;
+                node.OpenOrder = metadata.Order;
                 _cells.Add(cellIndex);
-                SiftUp(_metadata[cellIndex].Position);
+                SiftUp(metadata.Position);
             }
 
             public int Pop()
