@@ -868,15 +868,16 @@ namespace MOBA.Core.Simulation.AI
             {
                 int cell = _cells[index];
                 int start = index;
+                int count = _cells.Count;
                 while (true)
                 {
                     int left = index * 2 + 1;
-                    if (left >= _cells.Count)
+                    if (left >= count)
                         break;
 
                     int right = left + 1;
                     int best = left;
-                    if (right < _cells.Count && ComesBefore(_cells[right], _cells[left]))
+                    if (right < count && ComesBefore(_cells[right], _cells[left]))
                         best = right;
 
                     int child = _cells[best];
