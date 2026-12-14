@@ -34,6 +34,11 @@ namespace MOBA.Core.Simulation.AI
             if (!_entries.TryGetValue(attackerEntityId, out var entry))
                 return 0f;
 
+            return CalculateThreat(entry, currentTick, forgetAfterTicks);
+        }
+
+        private static float CalculateThreat(ThreatEntry entry, uint currentTick, uint forgetAfterTicks)
+        {
             uint age = currentTick - entry.LastUpdatedTick;
             if (age > forgetAfterTicks)
                 return 0f;
@@ -49,7 +54,7 @@ namespace MOBA.Core.Simulation.AI
 
             foreach (var kvp in _entries)
             {
-                float threat = GetThreat(kvp.Key, currentTick, forgetAfterTicks);
+                float threat = CalculateThreat(kvp.Value, currentTick, forgetAfterTicks);
                 if (threat > bestThreat)
                 {
                     bestThreat = threat;
