@@ -52,6 +52,7 @@ namespace MOBA.Tests.EditMode
             tracker.ReportLane(10, AITeamLaneAssignment.Left, Vector3.zero, 100u);
             tracker.ReportLane(11, AITeamLaneAssignment.Mid, Vector3.zero, 100u);
 
+            tracker.GetSnapshot(10, 101u, 30u);
             AITeamLaneOwnershipSnapshot confirmed = tracker.GetSnapshot(10, 115u, 30u);
             AITeamLaneAssignment committedLane = confirmed.RecommendedLane;
             Assert.IsTrue(confirmed.ShouldRotate);
@@ -86,12 +87,12 @@ namespace MOBA.Tests.EditMode
         {
             AITeamLaneOwnershipTracker tracker = new AITeamLaneOwnershipTracker();
             tracker.ReportLane(31, AITeamLaneAssignment.Left, Vector3.zero, 100u);
-            tracker.ReportLane(34, AITeamLaneAssignment.Left, Vector3.zero, 100u);
+            tracker.ReportLane(28, AITeamLaneAssignment.Left, Vector3.zero, 100u);
             tracker.ReportLane(37, AITeamLaneAssignment.Mid, Vector3.zero, 100u);
             tracker.ReportLane(38, AITeamLaneAssignment.Right, Vector3.zero, 100u);
 
             AITeamLaneOwnershipSnapshot pending = tracker.GetSnapshot(31, 101u, 30u);
-            AITeamLaneOwnershipSnapshot confirmed = tracker.GetSnapshot(31, 115u, 30u);
+            AITeamLaneOwnershipSnapshot confirmed = tracker.GetSnapshot(31, 123u, 30u);
 
             Assert.IsTrue(pending.RotationPending);
             Assert.AreEqual(AITeamLaneAssignment.Left, pending.RecommendedLane);
