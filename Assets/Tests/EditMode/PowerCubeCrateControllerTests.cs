@@ -101,6 +101,7 @@ namespace MOBA.Tests.EditMode
             RectTransform fill = _crateObject.transform
                 .Find("ChestHealthBar/Background/Fill")
                 .GetComponent<RectTransform>();
+            view.SetHealthRatio(1f);
             float fullWidth = fill.rect.width;
 
             view.SetHealthRatio(0.20f);
@@ -123,6 +124,10 @@ namespace MOBA.Tests.EditMode
             crate.DestroyCrate();
 
             Assert.That(crate.RewardCubeCount, Is.EqualTo(3));
+            foreach (var cube in Object.FindObjectsByType<PowerCube>(FindObjectsSortMode.None))
+                typeof(PowerCube).GetMethod("OnEnable",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                    .Invoke(cube, null);
             Assert.That(PowerCube.All.Count - cubeCountBefore, Is.EqualTo(3));
 
             var spawned = new List<PowerCube>();
@@ -191,6 +196,8 @@ namespace MOBA.Tests.EditMode
             PowerCubeCrateController far =
                 farObject.AddComponent<PowerCubeCrateController>();
 
+            near.Configure(null, 4000f, 1);
+            far.Configure(null, 4000f, 1);
             float nearScore = ShowdownCrateTargetUtility.CalculateAimPriorityScore(
                 near,
                 Vector3.zero,
