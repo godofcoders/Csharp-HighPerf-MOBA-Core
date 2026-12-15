@@ -207,7 +207,12 @@ namespace MOBA.Core.Simulation
 
                 Collider visualCollider = visualGo.GetComponent<Collider>();
                 if (visualCollider != null)
-                    Destroy(visualCollider);
+                {
+                    if (Application.isPlaying)
+                        Destroy(visualCollider);
+                    else
+                        DestroyImmediate(visualCollider);
+                }
 
                 visual = visualGo.transform;
             }
