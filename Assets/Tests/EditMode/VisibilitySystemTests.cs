@@ -53,7 +53,7 @@ namespace MOBA.Tests.EditMode
         }
 
         [Test]
-        public void UpdateVisibility_DoesNotUseProximityRevealByDefault()
+        public void UpdateVisibility_UsesProximityRevealByDefault()
         {
             MapData map = MakeMap(5, 5);
             map.BushGrid[1, 1] = true;
@@ -66,8 +66,8 @@ namespace MOBA.Tests.EditMode
             VisibilitySystem.UpdateVisibility(brawlers, map);
 
             Assert.IsTrue(hidden.State.IsInBush);
-            Assert.IsFalse(hidden.State.IsProximityRevealed);
-            Assert.IsFalse(hidden.State.IsRevealed);
+            Assert.IsTrue(hidden.State.IsProximityRevealed);
+            Assert.IsTrue(hidden.State.IsRevealed);
         }
 
         [Test]
