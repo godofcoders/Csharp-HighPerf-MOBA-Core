@@ -80,7 +80,7 @@ namespace MOBA.Tests.EditMode
             Assert.That(trail.positionCount, Is.Zero);
             Assert.That(particles.particleCount, Is.Zero);
             Assert.That(view.transform.Find("ElementSheath").GetComponent<LineRenderer>().startColor,
-                Is.EqualTo(BrawlerElementUtility.ToColor(BrawlerElementType.Water)));
+                Is.EqualTo((Color)(Color32)BrawlerElementUtility.ToColor(BrawlerElementType.Water)));
             Assert.That(view.GetComponentsInChildren<Collider>(), Is.Empty);
         }
 
