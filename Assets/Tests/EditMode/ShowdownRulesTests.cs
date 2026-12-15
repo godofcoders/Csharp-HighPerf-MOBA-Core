@@ -109,7 +109,7 @@ namespace MOBA.Tests.EditMode
         {
             uint readyTick = 600u;
 
-            Assert.AreEqual(5f, ShowdownRules.GetRespawnSecondsRemaining(readyTick, 450u));
+            Assert.AreEqual(5f, ShowdownRules.GetRespawnSecondsRemaining(readyTick, 450u), 0.00001f);
             Assert.AreEqual(0f, ShowdownRules.GetRespawnSecondsRemaining(readyTick, readyTick));
             Assert.AreEqual(0f, ShowdownRules.GetRespawnSecondsRemaining(readyTick, 750u));
         }

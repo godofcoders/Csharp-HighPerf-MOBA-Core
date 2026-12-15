@@ -170,14 +170,14 @@ namespace MOBA.Tests.EditMode
                 out BrawlerController teammate,
                 out float initialSeconds));
             Assert.AreSame(_bot, teammate);
-            Assert.AreEqual(ShowdownRules.DuoRespawnDelaySeconds, initialSeconds);
+            Assert.AreEqual(ShowdownRules.DuoRespawnDelaySeconds, initialSeconds, 0.00001f);
 
             _clock.CurrentTick += SimulationTiming.SecondsToTicks(1f);
             Assert.IsTrue(_mode.TryGetPendingTeammateRespawn(
                 _player,
                 out _,
                 out float remainingSeconds));
-            Assert.AreEqual(ShowdownRules.DuoRespawnDelaySeconds - 1f, remainingSeconds);
+            Assert.AreEqual(ShowdownRules.DuoRespawnDelaySeconds - 1f, remainingSeconds, 0.00001f);
 
             _clock.CurrentTick += SimulationTiming.SecondsToTicks(remainingSeconds);
             _mode.Tick(_clock.CurrentTick);
