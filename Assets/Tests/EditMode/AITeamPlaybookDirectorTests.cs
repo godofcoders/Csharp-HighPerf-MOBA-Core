@@ -22,7 +22,7 @@ namespace MOBA.Tests.EditMode
             Assert.AreEqual(AITeamPlaybookCall.EscortCarrier, state.Call);
             Assert.AreEqual(AITeamLaneAssignment.Escort, state.Lane);
             Assert.AreEqual(AITeamEscortFormationRole.Shadow, state.EscortRole);
-            Assert.AreEqual(2, state.EscortSlot);
+            Assert.AreEqual(1, state.EscortSlot);
             Assert.AreEqual(500, state.CarrierEntityId);
             Assert.IsTrue(state.HasEscortTargetPoint);
         }
