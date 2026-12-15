@@ -32,6 +32,9 @@ namespace MOBA.Tests.EditMode
             SetField(screen, "_backButton", back);
 
             _root.SetActive(true);
+            typeof(GameModeSelectScreen).GetMethod("OnEnable",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                .Invoke(screen, null);
 
             Button showdown = _root.transform.Find("ShowdownButton")?.GetComponent<Button>();
             Assert.That(showdown, Is.Not.Null);
