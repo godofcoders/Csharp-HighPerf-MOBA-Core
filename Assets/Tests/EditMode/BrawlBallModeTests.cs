@@ -178,7 +178,11 @@ namespace MOBA.Tests.EditMode
         private BrawlBallMode CreateMode()
         {
             _modeObject = new GameObject("BrawlBallMode_Test");
-            return _modeObject.AddComponent<BrawlBallMode>();
+            var mode = _modeObject.AddComponent<BrawlBallMode>();
+            typeof(BrawlBallMode).GetMethod("Awake",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                .Invoke(mode, null);
+            return mode;
         }
 
         private BrawlBallController CreateBall(Vector3 position)
