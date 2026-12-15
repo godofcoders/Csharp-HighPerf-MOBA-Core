@@ -295,14 +295,6 @@ namespace MOBA.Core.Simulation.AI
                 return AITeamPlaybookCall.BaitAndCollapse;
             }
 
-            if (hasPickWindow && engageReadiness >= 1.10f)
-            {
-                reason = string.IsNullOrEmpty(context.FocusReason)
-                    ? $"team_engage:{engageReadiness:0.0}"
-                    : $"team_engage:{context.FocusReason}:{engageReadiness:0.0}";
-                return AITeamPlaybookCall.Engage;
-            }
-
             if (context.HasFocusTarget &&
                 context.FocusUrgency >= CollapseFocusUrgency)
             {
@@ -310,6 +302,14 @@ namespace MOBA.Core.Simulation.AI
                     ? "collapse_focus"
                     : $"collapse_focus:{context.FocusReason}";
                 return AITeamPlaybookCall.PinchPressure;
+            }
+
+            if (hasPickWindow && engageReadiness >= 1.10f)
+            {
+                reason = string.IsNullOrEmpty(context.FocusReason)
+                    ? $"team_engage:{engageReadiness:0.0}"
+                    : $"team_engage:{context.FocusReason}:{engageReadiness:0.0}";
+                return AITeamPlaybookCall.Engage;
             }
 
             if (context.HasFocusTarget &&
