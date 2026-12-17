@@ -57,6 +57,7 @@ namespace MOBA.Core.Infrastructure
         BrawlBall = 2,
         HotZone = 3,
         SoloShowdown = 4,
+        LaneSiege = 5,
     }
 
     public enum ShowdownVariant
