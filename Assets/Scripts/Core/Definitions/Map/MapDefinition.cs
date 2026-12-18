@@ -40,6 +40,27 @@ namespace MOBA.Core.Definitions
             return false;
         }
 
+        public bool TryValidateLaneSiege(out string error)
+        {
+            if (!SupportsMode(GameModeId.LaneSiege))
+            {
+                error = "Map must declare Lane Siege compatibility.";
+                return false;
+            }
+            if (MapPrefab == null)
+            {
+                error = "Lane Siege requires a map prefab.";
+                return false;
+            }
+            LaneSiegeMapLayout layout = MapPrefab.GetComponent<LaneSiegeMapLayout>();
+            if (layout == null)
+            {
+                error = "Map prefab root requires a LaneSiegeMapLayout.";
+                return false;
+            }
+            return layout.TryValidate(out error);
+        }
+
         public bool EnablesNanopowersForMode(GameModeId id)
         {
             if (!SupportsMode(id) || NanopowerEnabledModes == null)
