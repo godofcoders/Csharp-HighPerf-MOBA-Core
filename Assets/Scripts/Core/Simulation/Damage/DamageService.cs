@@ -19,6 +19,14 @@ namespace MOBA.Core.Simulation
             if (!SpatialEntityUtility.IsAlive(ctx.Target))
                 return;
 
+            var structure = ctx.Target as LaneSiegeStructureController;
+            if (structure != null &&
+                (structure.State == null || structure.State.IsDestroyed ||
+                 ctx.Attacker == null ||
+                 !TeamRelationshipUtility.AreEnemies(ctx.Attacker.Team, structure.Team) ||
+                 float.IsNaN(ctx.Damage) || float.IsInfinity(ctx.Damage) || ctx.Damage <= 0f))
+                return;
+
             BreakableObjectController targetBreakable = ctx.Target as BreakableObjectController;
             if (targetBreakable != null && !targetBreakable.CanReceiveDamage(ctx))
                 return;
@@ -40,6 +48,12 @@ namespace MOBA.Core.Simulation
             else if (targetBreakable != null)
             {
                 wasAliveBefore = !targetBreakable.IsDestroyed;
+            }
+
+            if (structure != null)
+            {
+                wasAliveBefore = !structure.State.IsDestroyed;
+                healthBefore = structure.State.CurrentHealth;
             }
 
             // Kill-credit: stamp the current attacker before TakeDamage can
@@ -125,6 +139,9 @@ namespace MOBA.Core.Simulation
                 wasFatal = wasAliveBefore && targetBreakable.IsDestroyed;
             }
 
+            if (structure != null)
+                wasFatal = wasAliveBefore && structure.State.IsDestroyed;
+
             var result = new DamageResultContext
             {
                 Damage = ctx,
@@ -132,7 +149,8 @@ namespace MOBA.Core.Simulation
                 FinalDamageApplied = workingDamage,
                 ShieldAbsorbed = Mathf.Max(0f, shieldBefore - shieldAfter),
                 HealthDamageApplied = targetBrawler != null && targetBrawler.State != null
-                    ? Mathf.Max(0f, healthBefore - targetBrawler.State.CurrentHealth) : 0f
+                    ? Mathf.Max(0f, healthBefore - targetBrawler.State.CurrentHealth)
+                    : structure != null ? Mathf.Max(0f, healthBefore - structure.State.CurrentHealth) : 0f
             };
 
             DamageEventBus.RaiseDamageApplied(result);
