@@ -21,7 +21,7 @@ namespace MOBA.Core.Simulation
 
             var structure = ctx.Target as LaneSiegeStructureController;
             if (structure != null &&
-                (structure.State == null || structure.State.IsDestroyed ||
+                (structure.State == null || structure.State.IsDestroyed || structure.IsProtected ||
                  ctx.Attacker == null ||
                  !TeamRelationshipUtility.AreEnemies(ctx.Attacker.Team, structure.Team) ||
                  float.IsNaN(ctx.Damage) || float.IsInfinity(ctx.Damage) || ctx.Damage <= 0f))

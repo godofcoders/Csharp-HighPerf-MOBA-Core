@@ -7,6 +7,19 @@ namespace MOBA.Core.Simulation
     public sealed class LaneSiegeStructureController : MonoBehaviour, ISpatialEntity
     {
         private SpatialGrid _grid;
+        private LaneSiegeStructureController _protectingTower;
+        public bool IsProtected => State != null && State.Kind == LaneSiegeStructureKind.Core &&
+            (_protectingTower == null || _protectingTower.State == null || !_protectingTower.State.IsDestroyed);
+
+        public void SetProtectingTower(LaneSiegeStructureController tower)
+        {
+            if (State == null || State.Kind != LaneSiegeStructureKind.Core ||
+                tower == null || tower == this || tower.State == null ||
+                tower.State.Kind != LaneSiegeStructureKind.Tower || tower.Team != Team)
+                throw new ArgumentException("Core protection requires a configured same-team tower.", nameof(tower));
+            _protectingTower = tower;
+        }
+
         public LaneSiegeStructureState State { get; private set; }
         public TeamType Team { get; private set; }
         public int EntityID => gameObject.GetInstanceID();
@@ -20,6 +33,7 @@ namespace MOBA.Core.Simulation
                 throw new ArgumentOutOfRangeException(nameof(team));
             var state = new LaneSiegeStructureState(kind, health);
             Unregister();
+            _protectingTower = null;
             Team = team;
             State = state;
             Register();
@@ -52,7 +66,7 @@ namespace MOBA.Core.Simulation
 
         public void TakeDamage(float amount)
         {
-            if (State == null || !isActiveAndEnabled ||
+            if (State == null || IsProtected || !isActiveAndEnabled ||
                 !MatchStateUtility.IsCombatResolutionOpen())
                 return;
             if (!State.ApplyDamage(amount))
