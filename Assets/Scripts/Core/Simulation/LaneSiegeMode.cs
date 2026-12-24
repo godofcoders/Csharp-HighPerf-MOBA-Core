@@ -11,6 +11,25 @@ namespace MOBA.Core.Simulation
         private LaneSiegeMatchLifecycle _lifecycle;
         public bool IsInitialized => _lifecycle != null;
 
+        private void Start()
+        {
+            if (IsInitialized)
+                return;
+            var loader = FindFirstObjectByType<MapLoader>();
+            var layout = loader != null && loader.SpawnedMapInstance != null
+                ? loader.SpawnedMapInstance.GetComponent<LaneSiegeMapLayout>()
+                : null;
+            try
+            {
+                Initialize(_rules, layout, MatchManager.Instance);
+            }
+            catch (ArgumentException error)
+            {
+                Debug.LogError("[LaneSiege] " + error.Message, this);
+                enabled = false;
+            }
+        }
+
         public void Initialize(LaneSiegeRulesDefinition rules, LaneSiegeMapLayout layout, MatchManager match)
         {
             if (IsInitialized)
