@@ -103,6 +103,33 @@ namespace MOBA.Tests.EditMode
             Assert.IsFalse(_match.WinnerKnown);
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void ReadinessWaitsForEitherStartupOrderAndInitializesOnce(bool mapFirst)
+        {
+            Assert.IsFalse(_mode.TryInitializeWhenReady(_rules,
+                mapFirst ? _layout : null, mapFirst ? null : _match));
+            Assert.IsFalse(_mode.IsInitialized);
+            Assert.IsEmpty(_mapRoot.GetComponentsInChildren<LaneSiegeStructureController>());
+            Assert.IsTrue(_mode.TryInitializeWhenReady(_rules, _layout, _match));
+            var tower = _layout.Blue.Tower.GetComponent<LaneSiegeStructureController>();
+            tower.TakeDamage(10f);
+            float health = tower.State.CurrentHealth;
+            Assert.IsTrue(_mode.TryInitializeWhenReady(_rules, _layout, _match));
+            Assert.That(tower.State.CurrentHealth, Is.EqualTo(health));
+            Assert.That(_mapRoot.GetComponentsInChildren<LaneSiegeStructureController>().Length, Is.EqualTo(4));
+        }
+
+        [Test]
+        public void ReadinessRejectsInvalidLoadedLayout()
+        {
+            _layout.Red.Core = null;
+            Assert.Throws<ArgumentException>(() =>
+                _mode.TryInitializeWhenReady(_rules, _layout, _match));
+            Assert.IsFalse(_mode.IsInitialized);
+            Assert.IsEmpty(_mapRoot.GetComponentsInChildren<LaneSiegeStructureController>());
+        }
+
         private void Configure(LaneSiegeMapLayout.TeamLane lane, float start)
         {
             lane.Base = Anchor(start);
