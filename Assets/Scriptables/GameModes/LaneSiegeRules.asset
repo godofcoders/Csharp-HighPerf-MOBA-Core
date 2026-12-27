@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3bddc79637bc4b00bcd61f391c28204f, type: 3}
+  m_Name: LaneSiegeRules
+  m_EditorClassIdentifier:
+  TeamSize: 3
+  CreepsPerWave: 3
+  WaveIntervalSeconds: 20
+  CreepHealth: 1000
+  CreepDamage: 100
+  CreepMoveSpeed: 3
+  CreepAttackRange: 1.5
+  CreepAttackIntervalSeconds: 1
+  TowerHealth: 10000
+  TowerDamage: 500
+  TowerAttackRange: 8
+  TowerAttackIntervalSeconds: 1
+  CoreHealth: 15000
+  RespawnDelaySeconds: 8
+  CreepLastHitGold: 25
+  DamageUpgradeCost: 100
+  DamageUpgradeAmount: 50
+  BasePurchaseRadius: 4
