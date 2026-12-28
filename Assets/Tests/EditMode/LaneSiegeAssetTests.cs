@@ -9,6 +9,31 @@ namespace MOBA.Tests.EditMode
     public class LaneSiegeAssetTests
     {
         [Test]
+        public void AuthoredLaneMapHasValidLayoutAndBothTeamSpawns()
+        {
+            var map = AssetDatabase.LoadAssetAtPath<MapDefinition>(
+                "Assets/Scriptables/Maps/LaneSiege_FirstLane.asset");
+            Assert.IsNotNull(map);
+            Assert.IsTrue(map.TryValidateLaneSiege(out string error), error);
+            var layout = map.MapPrefab.GetComponent<LaneSiegeMapLayout>();
+            Assert.Less(layout.Blue.Base.position.z, layout.Red.Base.position.z);
+            Assert.Less(layout.Blue.Waypoints[0].position.z,
+                layout.Blue.Waypoints[layout.Blue.Waypoints.Length - 1].position.z);
+            Assert.Greater(layout.Red.Waypoints[0].position.z,
+                layout.Red.Waypoints[layout.Red.Waypoints.Length - 1].position.z);
+            var markers = map.MapPrefab.GetComponentsInChildren<MOBA.Core.Infrastructure.SpawnPointMarker>();
+            int blue = 0, red = 0;
+            foreach (var marker in markers)
+            {
+                if (marker.Team == MOBA.Core.Simulation.TeamType.Blue) blue++;
+                if (marker.Team == MOBA.Core.Simulation.TeamType.Red) red++;
+            }
+            Assert.That(blue, Is.EqualTo(3));
+            Assert.That(red, Is.EqualTo(3));
+            Assert.IsNotNull(map.MapPrefab.transform.Find("Ground").GetComponent<Collider>());
+        }
+
+        [Test]
         public void AuthoredModePrefabReferencesValidRules()
         {
             var rules = AssetDatabase.LoadAssetAtPath<LaneSiegeRulesDefinition>(
