@@ -9,6 +9,23 @@ namespace MOBA.Tests.EditMode
     public class LaneSiegeAssetTests
     {
         [Test]
+        public void CatalogsResolveLaneSiegeModeAndCompatibleMap()
+        {
+            var modes = AssetDatabase.LoadAssetAtPath<GameModeCatalog>(
+                "Assets/Scriptables/GameModes/GameModeCatalog.asset");
+            var maps = AssetDatabase.LoadAssetAtPath<MapCatalog>(
+                "Assets/Scriptables/Maps/MapCatalog.asset");
+            var mode = modes.Find(MOBA.Core.Infrastructure.GameModeId.LaneSiege);
+            Assert.IsNotNull(mode);
+            Assert.IsNotNull(mode.ModePrefab.GetComponent<LaneSiegeMode>());
+            var choices = maps.GetMapsForMode(MOBA.Core.Infrastructure.GameModeId.LaneSiege);
+            Assert.That(choices.Count, Is.EqualTo(1));
+            Assert.IsTrue(choices[0].TryValidateLaneSiege(out string error), error);
+            CollectionAssert.DoesNotContain(
+                maps.GetMapsForMode(MOBA.Core.Infrastructure.GameModeId.GemGrab), choices[0]);
+        }
+
+        [Test]
         public void AuthoredLaneMapHasValidLayoutAndBothTeamSpawns()
         {
             var map = AssetDatabase.LoadAssetAtPath<MapDefinition>(

@@ -16,6 +16,7 @@ namespace MOBA.Core.Infrastructure
         [SerializeField] private Button _knockoutButton;
         [SerializeField] private Button _brawlBallButton;
         [SerializeField] private Button _soloShowdownButton;
+        [SerializeField] private Button _laneSiegeButton;
 
         [Header("Navigation")]
         [SerializeField] private Button _backButton;
@@ -29,6 +30,7 @@ namespace MOBA.Core.Infrastructure
         {
             EnsureBrawlBallButton();
             EnsureShowdownButton();
+            EnsureLaneSiegeButton();
             EnsureShowdownChoicePanel();
             SetShowdownChoiceVisible(false);
 
@@ -36,6 +38,7 @@ namespace MOBA.Core.Infrastructure
             if (_knockoutButton != null) _knockoutButton.onClick.AddListener(OnKnockout);
             if (_brawlBallButton != null) _brawlBallButton.onClick.AddListener(OnBrawlBall);
             if (_soloShowdownButton != null) _soloShowdownButton.onClick.AddListener(OnShowdown);
+            if (_laneSiegeButton != null) _laneSiegeButton.onClick.AddListener(OnLaneSiege);
             if (_backButton != null) _backButton.onClick.AddListener(OnBack);
 
         }
@@ -46,7 +49,27 @@ namespace MOBA.Core.Infrastructure
             if (_knockoutButton != null) _knockoutButton.onClick.RemoveListener(OnKnockout);
             if (_brawlBallButton != null) _brawlBallButton.onClick.RemoveListener(OnBrawlBall);
             if (_soloShowdownButton != null) _soloShowdownButton.onClick.RemoveListener(OnShowdown);
+            if (_laneSiegeButton != null) _laneSiegeButton.onClick.RemoveListener(OnLaneSiege);
             if (_backButton != null) _backButton.onClick.RemoveListener(OnBack);
+        }
+
+        private void OnLaneSiege() => SelectMode(GameModeId.LaneSiege);
+
+        private void EnsureLaneSiegeButton()
+        {
+            if (_laneSiegeButton == null)
+            {
+                Button template = _knockoutButton != null ? _knockoutButton : _gemGrabButton;
+                if (template == null)
+                    return;
+                _laneSiegeButton = Instantiate(template, template.transform.parent);
+                _laneSiegeButton.name = "LaneSiegeButton";
+                _laneSiegeButton.onClick.RemoveAllListeners();
+                if (_laneSiegeButton.transform is RectTransform rect)
+                    rect.anchoredPosition = new Vector2(0f, -524f);
+            }
+            SetButtonLabel(_laneSiegeButton, "Lane Siege");
+            MenuUITheme.StyleButtonLabel(_laneSiegeButton, "Lane Siege", 17f);
         }
 
         private void OnGemGrab()

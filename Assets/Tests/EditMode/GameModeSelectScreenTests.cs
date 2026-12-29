@@ -18,6 +18,33 @@ namespace MOBA.Tests.EditMode
         }
 
         [Test]
+        public void LaneSiegeButtonSelectsModeAndSurvivesReenable()
+        {
+            GameModeId previous = SceneSelection.SelectedMode;
+            try
+            {
+                _root = new GameObject("GameModeSelect", typeof(RectTransform));
+                _root.SetActive(false);
+                var template = CreateButton("GemGrabButton", "Gem Grab");
+                var screen = _root.AddComponent<GameModeSelectScreen>();
+                SetField(screen, "_gemGrabButton", template);
+                _root.SetActive(true);
+                var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+                typeof(GameModeSelectScreen).GetMethod("OnEnable", flags).Invoke(screen, null);
+                var button = _root.transform.Find("LaneSiegeButton").GetComponent<Button>();
+                button.onClick.Invoke();
+                Assert.That(SceneSelection.SelectedMode, Is.EqualTo(GameModeId.LaneSiege));
+                typeof(GameModeSelectScreen).GetMethod("OnDisable", flags).Invoke(screen, null);
+                typeof(GameModeSelectScreen).GetMethod("OnEnable", flags).Invoke(screen, null);
+                Assert.AreSame(button, _root.transform.Find("LaneSiegeButton").GetComponent<Button>());
+            }
+            finally
+            {
+                SceneSelection.SelectedMode = previous;
+            }
+        }
+
+        [Test]
         public void ShowdownButton_OpensVisibleSoloAndDuoChoices()
         {
             _root = new GameObject("GameModeSelect", typeof(RectTransform));
