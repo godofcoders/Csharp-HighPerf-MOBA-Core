@@ -53,8 +53,13 @@ namespace MOBA.Core.Definitions
                 return true;
             }
 
-            private static bool Owned(Transform value, Transform root) =>
-                value != null && value.IsChildOf(root);
+            private static bool Owned(Transform value, Transform root)
+            {
+                if (value == null || !value.IsChildOf(root))
+                    return false;
+                Vector3 position = value.position;
+                return Finite(position.x) && Finite(position.y) && Finite(position.z);
+            }
 
             private static bool Finite(float value) =>
                 !float.IsNaN(value) && !float.IsInfinity(value);
