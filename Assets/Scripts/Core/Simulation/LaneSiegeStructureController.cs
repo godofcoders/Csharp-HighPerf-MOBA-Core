@@ -7,6 +7,7 @@ namespace MOBA.Core.Simulation
     public sealed class LaneSiegeStructureController : MonoBehaviour, ISpatialEntity
     {
         private SpatialGrid _grid;
+        private CapsuleCollider _hitCollider;
         private LaneSiegeStructureController _protectingTower;
         public bool IsProtected => State != null && State.Kind == LaneSiegeStructureKind.Core &&
             (_protectingTower == null || _protectingTower.State == null || !_protectingTower.State.IsDestroyed);
@@ -36,6 +37,13 @@ namespace MOBA.Core.Simulation
             _protectingTower = null;
             Team = team;
             State = state;
+            if (_hitCollider == null)
+                _hitCollider = gameObject.AddComponent<CapsuleCollider>();
+            _hitCollider.radius = CollisionRadius;
+            _hitCollider.height = CollisionRadius * 2f;
+            _hitCollider.center = Vector3.up * CollisionRadius;
+            _hitCollider.isTrigger = false;
+            _hitCollider.enabled = true;
             Register();
         }
 
@@ -72,6 +80,8 @@ namespace MOBA.Core.Simulation
             if (!State.ApplyDamage(amount))
                 return;
             Unregister();
+            if (_hitCollider != null)
+                _hitCollider.enabled = false;
             Destroyed?.Invoke(this);
         }
     }

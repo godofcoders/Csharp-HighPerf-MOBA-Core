@@ -8,6 +8,30 @@ namespace MOBA.Tests.EditMode
     public class LaneSiegeStructureControllerTests
     {
         [Test]
+        public void StructureReusesHitColliderAndDisablesItOnDeath()
+        {
+            var go = new GameObject("Tower");
+            try
+            {
+                var tower = go.AddComponent<LaneSiegeStructureController>();
+                tower.Configure(TeamType.Blue, LaneSiegeStructureKind.Tower, 100f);
+                var hit = go.GetComponent<CapsuleCollider>();
+                Assert.IsNotNull(hit);
+                Assert.IsFalse(hit.isTrigger);
+                Assert.That(hit.radius, Is.EqualTo(tower.CollisionRadius));
+                tower.TakeDamage(100f);
+                Assert.IsFalse(hit.enabled);
+                tower.Configure(TeamType.Blue, LaneSiegeStructureKind.Tower, 100f);
+                Assert.IsTrue(hit.enabled);
+                Assert.That(go.GetComponents<CapsuleCollider>().Length, Is.EqualTo(1));
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+        }
+
+        [Test]
         public void FatalDamageUnregistersAndNotifiesOnce()
         {
             var go = new GameObject("Tower");
