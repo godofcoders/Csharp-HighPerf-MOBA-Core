@@ -43,13 +43,23 @@ namespace MOBA.Core.Simulation
             _hitCollider.height = CollisionRadius * 2f;
             _hitCollider.center = Vector3.up * CollisionRadius;
             _hitCollider.isTrigger = false;
-            _hitCollider.enabled = true;
+            _hitCollider.enabled = isActiveAndEnabled;
             Register();
         }
 
-        private void OnEnable() => Register();
+        private void OnEnable()
+        {
+            if (_hitCollider != null)
+                _hitCollider.enabled = State != null && !State.IsDestroyed;
+            Register();
+        }
         private void Start() => Register();
-        private void OnDisable() => Unregister();
+        private void OnDisable()
+        {
+            if (_hitCollider != null)
+                _hitCollider.enabled = false;
+            Unregister();
+        }
         private void OnDestroy() => Unregister();
 
         private void Register()

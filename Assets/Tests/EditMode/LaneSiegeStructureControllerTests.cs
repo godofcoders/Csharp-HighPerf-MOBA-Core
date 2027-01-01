@@ -19,7 +19,16 @@ namespace MOBA.Tests.EditMode
                 Assert.IsNotNull(hit);
                 Assert.IsFalse(hit.isTrigger);
                 Assert.That(hit.radius, Is.EqualTo(tower.CollisionRadius));
+                var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+                typeof(LaneSiegeStructureController).GetMethod("OnDisable", flags).Invoke(tower, null);
+                Assert.IsFalse(hit.enabled);
+                Assert.IsNull(CombatRegistry.GetEntity(tower.EntityID));
+                typeof(LaneSiegeStructureController).GetMethod("OnEnable", flags).Invoke(tower, null);
+                Assert.IsTrue(hit.enabled);
+                Assert.AreSame(tower, CombatRegistry.GetEntity(tower.EntityID));
                 tower.TakeDamage(100f);
+                Assert.IsFalse(hit.enabled);
+                typeof(LaneSiegeStructureController).GetMethod("OnEnable", flags).Invoke(tower, null);
                 Assert.IsFalse(hit.enabled);
                 tower.Configure(TeamType.Blue, LaneSiegeStructureKind.Tower, 100f);
                 Assert.IsTrue(hit.enabled);
